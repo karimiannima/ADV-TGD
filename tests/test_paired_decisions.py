@@ -84,6 +84,21 @@ class PairedDecisionsTests(unittest.TestCase):
         self.assertEqual(unsupported.returncode, 2)
         self.assertEqual(unsupported.stdout, "")
 
+    def test_documented_cli_with_missing_pattern(self):
+        tool = Path(__file__).resolve().parents[1] / "tools" / "paired_decisions.py"
+        cmd = [sys.executable, "-B", str(tool), "--eligible", "10", "--both-rejected", "2",
+               "--newly-accepted", "3", "--newly-rejected", "1", "--both-accepted", "2",
+               "--before-only", "1", "--after-only", "0"]
+        for tail, code in [(["--neither-observed", "1"], 0), ([], 2), (["--neither-observed", "2"], 2)]:
+            proc = subprocess.run(cmd + tail, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, code)
+            if code:
+                self.assertEqual(proc.stdout, "")
+            else:
+                r = json.loads(proc.stdout)
+                self.assertEqual(r["incomplete_pattern"], {"before_only": 1, "after_only": 0, "neither_observed": 1})
+                self.assertEqual(r["complete_acceptance_fraction_change"], .25)
+
 
 if __name__ == "__main__":
     unittest.main()

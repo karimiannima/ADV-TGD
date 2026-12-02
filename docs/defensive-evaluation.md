@@ -71,7 +71,8 @@ python3 tools/paired_decisions.py --eligible 10 --both-rejected 2 \
   --before-only 1 --after-only 0 --neither-observed 1
 ```
 
-Three of eight complete pairs were accepted before and five after: a change
+Change means *after minus before*: a positive value means more accepts,
+not necessarily greater accuracy. Three of eight complete pairs were accepted before and five after: a change
 of **+25 percentage points**, although **four of eight** decisions changed.
 For all 10 eligible pairs, the change could range from **0 to +40 percentage
 points** if nothing is assumed about the two incomplete pairs. These are
@@ -84,6 +85,8 @@ this table does not measure FAR, FRR, or legitimate-user utility.
 The last three options describe where decisions were observed, not whether
 they were accepts. Provide all three and reconcile them to the roster when
 available; omit all three to report the breakdown as unknown, not zero.
+If observation depends on the condition, the change among complete pairs
+need not represent the change on the full eligible roster.
 The bounds use only the complete-pair table and treat each incomplete pair's
 change as unknown. They do not use any one-sided decision values. They bound a
 binary change *if both decisions could be obtained*. If failure itself is a
