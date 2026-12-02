@@ -1,0 +1,189 @@
+{
+  "scope": "Post-hoc on the same 3623 photos and three saved fits; no training or inference.",
+  "fit_order": [
+    11,
+    29,
+    47
+  ],
+  "arm_order": [
+    "flow",
+    "residual",
+    "hybrid"
+  ],
+  "case_audit": {
+    "primary_ci_rows_lower_upper": [
+      [
+        0.003102984228144806,
+        0.0008589741511241798
+      ],
+      [
+        0.0032532732664421896,
+        0.0010172716630482107
+      ]
+    ],
+    "arm_means_by_fit": [
+      [
+        0.08930452592144435,
+        0.08832482541675432,
+        0.08673533819193201
+      ],
+      [
+        0.0905449114257376,
+        0.08860206546483512,
+        0.08635996731795662
+      ],
+      [
+        0.09206373654092477,
+        0.08827064954424335,
+        0.08928405182983755
+      ]
+    ],
+    "per_fit_descriptive_ci_rows_lower_upper": [
+      [
+        [
+          0.0024639782653238214,
+          0.0014817683272674578
+        ],
+        [
+          0.0040288379481553905,
+          0.002104744441023806
+        ],
+        [
+          0.00267865783337809,
+          -0.0011482103202520853
+        ]
+      ],
+      [
+        [
+          0.0026741734430719977,
+          0.0016961658204948553
+        ],
+        [
+          0.004342011136560282,
+          0.002377753114836776
+        ],
+        [
+          0.0028801810835186368,
+          -0.0008822408711819498
+        ]
+      ]
+    ]
+  },
+  "receipt_sha256": {
+    "research-cycle-19-hybrid-transfer": {
+      "RESULT.json": "31c21b0d6a67b6daa60d4f012b03a4e2c0da174fc40d9bad8cae1162dbe3637c",
+      "VERIFIED.json": "63c8fcb62e0b9c56fe30b6a47dfaa0a1d436af74b085cf1c218ebc418cfe562a",
+      "FREEZE.json": "e769adf46fad9b8aa7af6422c68b7d82c75bc09265e40fc82965324c2e7f645a"
+    },
+    "research-cycle-20-single-draw-audit": {
+      "RESULT.json": "6c9b26dbcb58fbd368f224489c85e5492e894023d32688f381576f4ffd08a26b",
+      "VERIFIED.json": "8e4419a96c16063781f934fb48a2bdc949dec30f1f5c7d4aee9fe34b6b01fb45",
+      "FREEZE.json": "6eee7a9d6dc60bda2333e576afa51729c6d9ee1a853eed2e89628662c32ad34f"
+    },
+    "research-cycle-21-point-control": {
+      "RESULT.json": "fb8fb2bf2a8128a82bc86c96035218bb9d0230090d76b761fc2c835197163cc9",
+      "VERIFIED.json": "a0251a11b686d2637013fe497788d75fa79f439ae592563e8e1c426fcfb6a9fc",
+      "FREEZE.json": "65cbb433121d49093e70397d5550e9899b44d69ed6e48b40ec2b1106ae594659"
+    },
+    "research-cycle-22-luma-range": {
+      "RESULT.json": "cf45f42dfb86b272039e25da26e98596d3883f4f6cdf1537a6e372ad9bf69e23",
+      "VERIFIED.json": "690c0939a2f294e7eb2880074f0329725cc9c793953757504558b8b5f909d043",
+      "FREEZE.json": "61f9839df1ad33aab125b09c707d04615df1ed3428e38dede77391ddf7365df4"
+    }
+  },
+  "distance_to_truth": [
+    0.1398029982933546,
+    0.13701916922758936,
+    0.13607144579398858
+  ],
+  "ordered_pair_half_spread": [
+    0.04916527366398567,
+    0.04861998908564514,
+    0.04861166001407977
+  ],
+  "single_patch_control": {
+    "means": {
+      "ensemble_es": 0.08745978577990873,
+      "mean_draw_rms": 0.1098150032475931,
+      "point_rms": 0.10990918643087126,
+      "random_draw_rms": 0.13607144579398858
+    },
+    "contrasts": [
+      0.02616225936311732,
+      -0.022449400650962528
+    ],
+    "ci": [
+      [
+        0.025863231470699185,
+        -0.022765984512327676
+      ],
+      [
+        0.026461013210412047,
+        -0.02213185782836112
+      ]
+    ],
+    "endpoint_order": [
+      "random_draw_minus_direct",
+      "ensemble_minus_direct"
+    ]
+  },
+  "uncalibrated_brightness_range": {
+    "means": {
+      "hybrid": {
+        "above": 0.1710298657795186,
+        "below": 0.163192314115091,
+        "coverage": 0.6657778201053905,
+        "width_rgb8": 16.408143044966415,
+        "zero_width": 0.0
+      },
+      "residual": {
+        "above": 0.11346619982752286,
+        "below": 0.12324976691637138,
+        "coverage": 0.7632840332561057,
+        "width_rgb8": 23.856438039200995,
+        "zero_width": 0.0
+      }
+    },
+    "metrics": [
+      "coverage",
+      "width_rgb8",
+      "below",
+      "above",
+      "zero_width"
+    ],
+    "adjusted_ci": [
+      [
+        -0.10452158373115632,
+        -7.644598655427202
+      ],
+      [
+        -0.09072623551950085,
+        -7.252519358172576
+      ]
+    ],
+    "fields_contrast": [
+      "coverage",
+      "width_rgb8"
+    ],
+    "arms": [
+      "residual",
+      "hybrid"
+    ],
+    "hybrid_minus_empirical": [
+      -0.09750621315071517,
+      -7.44829499423458
+    ]
+  },
+  "verified_hybrid_max_rgb8_reconstruction_error": 0,
+  "private_roster_sha256": "90c27124943092e8798be6729ff44af0e12e239f7306d4a1bd12018d5f6fe192",
+  "public_protocol_receipt": {
+    "status": "PASS",
+    "head": "43983a592dd56e388bcf15dbd9299ebf9b5549fd",
+    "parent": "d662c80301dd588917b0129f3dc896ec41866edf",
+    "github_utc": "2026-11-30T23:32:19Z",
+    "file": "docs/results/conditional-flow-pet-protocol.md",
+    "sha256": "21e61c43e5341b68bc3900d7f4f74025e6855bf1efee2be2fe44c04e5e9c22bb",
+    "url": "https://github.com/karimiannima/ADV-TGD/pull/7"
+  },
+  "local_generation_intent_utc": "2026-11-30T23:43:49.160728+00:00"
+}
