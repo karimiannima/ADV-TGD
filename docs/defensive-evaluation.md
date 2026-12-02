@@ -8,9 +8,10 @@ verifier. It does not load a recognizer, generate examples, or choose thresholds
 
 - Record the recognizer and weights revision, preprocessing, score direction,
   threshold, and tie rule before evaluating the test split.
-- Use separate calibration and test sets. Verify identity separation and
-  provenance independently of file hashes. State when identity labels are
-  unavailable; distinct images alone do not establish identity independence.
+- Keep calibration and test probes and trials separate. State whether the
+  enrollment gallery is fixed or held out. Verify any claimed identity
+  separation from provenance, not file hashes; when identity labels are
+  unavailable, distinct images alone do not establish identity independence.
 - For each operating point, report calibration and test denominators, false
   accepts among impostor comparisons, and false rejects among genuine
   comparisons. Distinguish ordinary impostor comparisons from specially
@@ -18,6 +19,38 @@ verifier. It does not load a recognizer, generate examples, or choose thresholds
 - An inherited cutoff is a fixed score threshold, not evidence that the same
   false-accept rate holds on a new dataset or recognizer. Zero observed errors
   do not establish zero risk.
+
+## What is held out: the probes or the gallery?
+
+A **fixed-gallery** evaluation asks how the frozen verifier handles new probes
+against these particular enrollment templates. Declare that deployment before
+testing. The gallery may then retain the same templates and use the very same
+enrollment images in calibration and test. Reuse in the enrollment role is
+not by itself leakage. Keep test probes and their decisions out of calibration,
+and report performance conditional on that gallery.
+
+**Fictional example (symbols only).** Pair each of three calibration probes
+with each of seven templates: 21 ordered `(probe, template)` pairs. Pair five
+new test probes with the same seven templates: 35 test pairs. None of the
+35 pairs occurred in calibration because every test probe is new. Yet **0 of
+35 test trials** use a template absent from calibration. This is a count of
+trial coverage, not zero errors on unseen templates: there were no such trials.
+Nor are the 35 comparisons 35 independent observations: each test probe
+appears seven times.
+
+For **unseen-template** transfer, hold out enrollment templates from
+development and calibration, and report how many test trials use those
+templates. Use consistent template keys across splits; renaming a template
+does not make it new. For **unseen-identity** transfer, also verify from
+authorized provenance that the enrolled identities were absent from those
+earlier sets in either role. Different images can represent the same person;
+without that provenance, report identity overlap as unknown.
+
+Report aggregate overlap separately for probes, templates, and ordered pairs.
+If probe identities are known, report their overlap separately too: a new
+probe image need not come from a new person. These counts do not identify
+people, calibrate a threshold, or establish that a false-accept rate (FAR)
+carries over to a different gallery.
 
 ## Make uncertainty and comparisons auditable
 
