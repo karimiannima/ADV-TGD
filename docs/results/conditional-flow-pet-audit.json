@@ -1,4 +1,10 @@
 {
+  "scoped_headline": "On 3,623 Pet photos, averaged over three saved fits, the hybrid scored lower than both original ensembles. Direct + empirical beat the hybrid on fit 47. Only the pooled contrast against flow cleared +0.002.",
+  "supersedes_wording_only": "The scoped headline above qualifies the headline in the original conditional-flow-pet-hybrid.json; that file and the prospective decision are preserved unchanged.",
+  "single_patch_definitions": {
+    "mean_draw_rms": "RGB RMS of the pixelwise arithmetic mean of the eight returned hybrid patches against truth, computed before any re-quantization of that mean.",
+    "random_draw_rms": "Mean of the eight individual RGB RMS errors against truth: the expected error when delivering a uniformly chosen member."
+  },
   "scope": "Post-hoc on the same 3623 photos and three saved fits; no training or inference.",
   "fit_order": [
     11,
