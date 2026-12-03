@@ -78,6 +78,31 @@ python main.py --ablation
 
 ---
 
+### 3. Optional: stronger surrogates, calibrated thresholds, step window
+
+ArcFace and AdaFace (CVLFace IR101, WebFace4M) can be used as surrogates. Fetch the checkpoints once, then pass them with `--train-frs`:
+
+```bash
+python scripts/fetch_cvlface.py        # needs: pip install omegaconf
+python main.py --train-frs FaceNet IRSE50 ArcFace --victim IR152 --tag arcface
+```
+
+The thresholds in `config.py` only fit FaceNet on whole-image input. `scripts/calibrate_thresholds.py` recalibrates the FAR 0.1 / 0.01 / 0.001 thresholds from impostor pairs; ready-made files are in `configs/`. Select one with `ADV_THRESH_JSON`:
+
+```bash
+ADV_THRESH_JSON=configs/thresholds_crop1.json python main.py --train-frs FaceNet IRSE50 ArcFace --victim IR152
+```
+
+The final frame is chosen among the saved steps. `--set min_eval_step=40 max_eval_step=60 eval_far_level=0.01` restricts the window and the FAR a frame must pass, and `--reeval-only` repeats the selection on an existing results folder without retraining (use the same `--tag`). `--select-by surrogate` ranks frames with the surrogates only and queries the victim once.
+
+Helper scripts, all run from the project root:
+
+* `scripts/rescore_saved_frames.py results_ccs_eval_<tag>/run_Adv_TGD_Main`: re-scores the saved frames (no attack / last step / best step / saved pick).
+* `scripts/compute_fid.py results_ccs_eval_<tag>/run_Adv_TGD_Main`: FID of the attacked faces against the clean sources (needs `pytorch-fid`).
+* `configs/pairs_celebahq_25.json`: a 25-pair list; its sources are read from `assets/datasets/CelebA-HQ/`.
+
+---
+
 ## 📊 Dataset Loading
 
 The script supports two loading modes:
