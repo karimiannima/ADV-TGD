@@ -57,12 +57,14 @@ def main():
     summ = json.load(open(summ_path, encoding="utf-8")) if os.path.exists(summ_path) else {}
     res = int(summ.get("resolution", cfg.resolution))
     text = summ.get("text") or "portrait photo"
+    v_prediction = bool(summ.get("v_prediction", cfg.v_prediction))
     t_fixed = summ.get("t_fixed")
     if t_fixed is None:
         t_enc = max(1, int(cfg.strength_train * 1000))
         t_fixed = max(0, min(t_enc - 1, int(cfg.t_fixed_frac * t_enc)))
 
-    print(f"[INFO] device={device} model_id={cfg.model_id} resolution={res} t_fixed={t_fixed} text={text!r}")
+    print(f"[INFO] device={device} model_id={cfg.model_id} resolution={res} t_fixed={t_fixed} "
+          f"v_prediction={v_prediction} text={text!r}")
     tokenizer = CLIPTokenizer.from_pretrained(cfg.model_id, subfolder="tokenizer")
     text_encoder = CLIPTextModel.from_pretrained(cfg.model_id, subfolder="text_encoder").eval()
     vae = AutoencoderKL.from_pretrained(cfg.model_id, subfolder="vae").to(device).eval()
@@ -91,7 +93,10 @@ def main():
     noisy = sched.add_noise(lat, noise, t)
     pred = unet(noisy, t, encoder_hidden_states=emb).sample
     a_t = alphas[t].view(-1, 1, 1, 1)
-    x0 = (noisy - (1 - a_t).sqrt() * pred) / a_t.sqrt()           # same epsilon-form x0 estimate as main.py
+    if v_prediction:                                               # same x0 estimate as main.py
+        x0 = a_t.sqrt() * noisy - (1 - a_t).sqrt() * pred
+    else:
+        x0 = (noisy - (1 - a_t).sqrt() * pred) / a_t.sqrt()
     if latent_mask is not None:
         x0 = lat * (1 - latent_mask) + x0 * latent_mask
     img = torch.nan_to_num(vae.decode(x0 / sf).sample, nan=0.0).clamp(-1, 1)

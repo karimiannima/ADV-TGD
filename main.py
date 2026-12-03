@@ -496,6 +496,25 @@ def train_one_pair(spec, base_out_dir, fr_ensemble, tokenizer, text_encoder,
     print(f"[STATS] {out_dir_suffix}: " + json.dumps({**nan_stats, "peak_allocated_gb": round(peak_gb, 2)}),
           flush=True)
 
+    # Optional: keep the trained per-pair LoRA (weights after the last step) so infer_lora.py can
+    # re-generate this pair's output without re-training.
+    if cfg.save_lora:
+        unet.save_pretrained(os.path.join(out_dir, "lora_adapter"))
+        summary = {
+            "pair_id": out_dir_suffix,
+            "model_id": cfg.model_id,
+            "resolution": cfg.resolution,
+            "text": spec['text'] or "portrait photo",
+            "t_fixed": t_fixed,
+            "v_prediction": cfg.v_prediction,
+            "num_steps": cfg.num_steps,
+            "lora_r": cfg.lora_r,
+            "lora_alpha": cfg.lora_alpha,
+        }
+        with open(os.path.join(out_dir, "train_summary.json"), "w", encoding="utf-8") as f:
+            json.dump(summary, f, indent=2)
+        print(f"[INFO] Saved LoRA adapter and train_summary.json to {out_dir}")
+
 
 # ---------------- Re-evaluation ----------------
 @torch.no_grad()
@@ -840,7 +859,11 @@ if __name__ == "__main__":
     parser.add_argument("--max-pairs", type=int, default=None, help="Only use the first N pairs.")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
                         help="Override AdvTGDConfig fields, e.g. --set reuse_rec_for_vis=true unet_base_on_cpu=true")
+    parser.add_argument("--save-lora", action="store_true",
+                        help="Save each pair's LoRA adapter and train_summary.json (needed by infer_lora.py). "
+                             "Same as --set save_lora=true.")
     args = parser.parse_args()
+    overrides = list(args.set) + (["save_lora=true"] if args.save_lora else [])
     run_adv_tgd(run_ablation=args.ablation, train_frs=args.train_frs, victim=args.victim,
                 manifest=args.manifest, tag=args.tag, select_by=args.select_by, max_pairs=args.max_pairs,
-                cfg_overrides=args.set)
+                cfg_overrides=overrides)
