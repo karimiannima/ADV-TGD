@@ -15,7 +15,7 @@ from transformers import CLIPTokenizer, CLIPTextModel
 from peft import LoraConfig, get_peft_model
 
 # --- Local Modules ---
-from config import AdvTGDConfig, THRESHOLDS, FACENET_TAU_1E3
+from config import AdvTGDConfig, THRESHOLDS, FACENET_TAU_1E3, FR_INPUT_SIZE
 from face_processor import FaceProcessor, _top_percent_soft_mask, _ellipse_prior, _fr_target_saliency_from_src, \
     _normalize01, save_sgsm_visualization
 from losses import softmin_stack, tv_loss, eot_augs, check_finite, psnr, ssim_approx, get_hinge_threshold
@@ -68,11 +68,19 @@ def load_image_tensor(image_input, device: torch.device, size):
 
 
 def fr_size_from_name(name):
-    if name in ("IR152", "IRSE50", "MobileFace"): return 112
-    return 160
+    return FR_INPUT_SIZE.get(name, 160)
+
+
+# Centre-crop fraction of the aligned image fed to the FR models (1.0 = whole image, the original behaviour).
+# Tighter crops (about 0.7) match what the FR models were trained on; use thresholds calibrated for the same crop.
+FR_CROP = float(os.environ.get("ADV_FR_CROP", "1.0"))
 
 
 def prep_fr(x, size):
+    if FR_CROP < 1.0:
+        side = int(x.shape[-1] * FR_CROP)
+        off = (x.shape[-1] - side) // 2
+        x = x[:, :, off:off + side, off:off + side]
     return F.interpolate(x, size=(size, size), mode="bilinear", align_corners=False)
 
 
@@ -532,8 +540,10 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
     step_image_paths_all = sorted(glob.glob(os.path.join(pair_dir, 'step_*.png')), key=_step_num)
     if not step_image_paths_all: return err
 
+    def _in_window(n): return n >= cfg.min_eval_step and (cfg.max_eval_step < 0 or n <= cfg.max_eval_step)
+
     filtered = [p for p in step_image_paths_all if
-                _step_num(p) >= cfg.min_eval_step and (cfg.eval_stride <= 1 or _step_num(p) % cfg.eval_stride == 0)]
+                _in_window(_step_num(p)) and (cfg.eval_stride <= 1 or _step_num(p) % cfg.eval_stride == 0)]
     if step_image_paths_all[-1] not in filtered: filtered.append(step_image_paths_all[-1])
 
     src_tensor = load_image_tensor(original_src_path, cfg.device, cfg.resolution)
@@ -590,7 +600,7 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
                    "ssim": ssim_approx(blended_batch[i:i + 1], src_tensor).item()} for i in range(len(blended_meta))]
 
     if select_by == "victim":
-        tau = THRESHOLDS[victim_name][2]
+        tau = get_hinge_threshold(victim_name, THRESHOLDS, cfg.eval_far_level)
         passers = [c for c in candidates if c["cos_per_fr"].get(victim_name, -1.0) >= tau]
         best = max(passers, key=lambda r: (r["psnr"], r["cos_per_fr"].get(victim_name, -1.0))) if passers else max(
             candidates, key=lambda r: (r["cos_per_fr"].get(victim_name, -1.0), r["psnr"]))
@@ -617,7 +627,7 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
 
 # ---------------- Pipeline Execution ----------------
 def run_adv_tgd(run_ablation=False, train_frs=None, victim=None, manifest="pairs_manifest_updated.json",
-                tag="", select_by="victim", max_pairs=None, cfg_overrides=None):
+                tag="", select_by="victim", max_pairs=None, cfg_overrides=None, reeval_only=False):
     print(f"\n[INFO] Starting Adv-TGD Pipeline (Ablation Mode: {run_ablation})...")
     RUN_ID = "ccs_eval"
     base_cfg = AdvTGDConfig()
@@ -784,8 +794,9 @@ def run_adv_tgd(run_ablation=False, train_frs=None, victim=None, manifest="pairs
         rows = []
         for spec in subset_specs:
             t0 = time.perf_counter()
-            train_one_pair(spec, exp_dir, TRAIN_ENSEMBLE, tokenizer, text_encoder, vae, unet_base, noise_scheduler,
-                           alphas_cumprod, fa_model, cfg)
+            if not reeval_only:
+                train_one_pair(spec, exp_dir, TRAIN_ENSEMBLE, tokenizer, text_encoder, vae, unet_base, noise_scheduler,
+                               alphas_cumprod, fa_model, cfg)
             train_s = time.perf_counter() - t0
             pair_info = {"out_dir": os.path.join(exp_dir, spec['out_id']), "src_path": spec["src_path"],
                          "tgt_path": spec["tgt_path"]}
@@ -829,7 +840,7 @@ if __name__ == "__main__":
     parser.add_argument("--ablation", action="store_true",
                         help="Run the full ablation study instead of just the main method.")
     parser.add_argument("--train-frs", nargs="+", default=None,
-                        choices=["IRSE50", "MobileFace", "IR152", "FaceNet"],
+                        choices=["IRSE50", "MobileFace", "IR152", "FaceNet", "ArcFace", "AdaFace"],
                         help="Surrogate ensemble members (default: config.py train_ensemble_frs).")
     parser.add_argument("--victim", default=None, choices=["IRSE50", "MobileFace", "IR152", "FaceNet"],
                         help="Victim model (default: config.py eval_frs[0]).")
@@ -840,7 +851,10 @@ if __name__ == "__main__":
     parser.add_argument("--max-pairs", type=int, default=None, help="Only use the first N pairs.")
     parser.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE",
                         help="Override AdvTGDConfig fields, e.g. --set reuse_rec_for_vis=true unet_base_on_cpu=true")
+    parser.add_argument("--reeval-only", action="store_true",
+                        help="Skip training and select again among the step images already in the results folder "
+                             "(use the same --tag as the training run, e.g. with --set min_eval_step=40 max_eval_step=60).")
     args = parser.parse_args()
     run_adv_tgd(run_ablation=args.ablation, train_frs=args.train_frs, victim=args.victim,
                 manifest=args.manifest, tag=args.tag, select_by=args.select_by, max_pairs=args.max_pairs,
-                cfg_overrides=args.set)
+                cfg_overrides=args.set, reeval_only=args.reeval_only)
