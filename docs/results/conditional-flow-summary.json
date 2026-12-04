@@ -1,0 +1,439 @@
+{
+  "task": "Benign masked-photo restoration, transfer from Caltech-101 to Oxford Flowers-102",
+  "files": {
+    "train": 512,
+    "development": 48,
+    "held_out": 128
+  },
+  "seeds": [
+    11,
+    29,
+    47
+  ],
+  "views": 2,
+  "draws": 8,
+  "calibration": {
+    "families": [
+      "flow",
+      "residual",
+      "native_residual"
+    ],
+    "scales": [
+      0.0,
+      0.5,
+      1.0,
+      1.5
+    ],
+    "dev_mean_scores": [
+      [
+        0.10216647095956533,
+        0.08904287268883364,
+        0.08286444996360426,
+        0.08081979504579355
+      ],
+      [
+        0.09785548988739465,
+        0.08356919959285126,
+        0.08035831502870985,
+        0.08165450665566058
+      ],
+      [
+        0.0988360656377939,
+        0.08505278993131846,
+        0.08160522961272658,
+        0.0825388700750738
+      ]
+    ],
+    "chosen": {
+      "flow": 1.5,
+      "residual": 1.0,
+      "native_residual": 1.0
+    }
+  },
+  "primary": {
+    "decision": "ruled_out",
+    "mean_es": {
+      "direct": 0.08634943367742628,
+      "flow": 0.07222369731761949,
+      "flow_mean": 0.09185653790387265,
+      "native": 0.08926049498184813,
+      "native_residual": 0.07196407318052757,
+      "residual": 0.06972871267866262
+    },
+    "contrasts": [
+      -0.00249498463895687,
+      -0.0002596241370919301,
+      0.01703679766422864,
+      1.0141335004641687
+    ],
+    "ci": [
+      [
+        -0.0028924855200328213,
+        -0.0007547601638002028,
+        0.015319043991797036,
+        0.8493794953381575
+      ],
+      [
+        -0.0020933313622564305,
+        0.0002403312314718629,
+        0.01874508016974606,
+        1.1803444933008265
+      ]
+    ],
+    "per_species": {
+      "flowers102_006": {
+        "contrasts": [
+          -0.001657663364197351,
+          -5.531726891041806e-05,
+          0.020832002421120797,
+          0.9096964141468942
+        ],
+        "mean_es": {
+          "direct": 0.09914786390075547,
+          "flow": 0.08058203926028043,
+          "flow_mean": 0.10327452591699074,
+          "native": 0.10141404168140121,
+          "native_residual": 0.08052672199137001,
+          "residual": 0.07892437589608307
+        },
+        "n": 16
+      },
+      "flowers102_011": {
+        "contrasts": [
+          -0.0027534005129986857,
+          -0.0009920623086236073,
+          0.01304462768260781,
+          1.4267261646412037
+        ],
+        "mean_es": {
+          "direct": 0.07256594832735933,
+          "flow": 0.061584442586787906,
+          "flow_mean": 0.07895248179100525,
+          "native": 0.07462907026939573,
+          "native_residual": 0.06059238027816431,
+          "residual": 0.05883104207378923
+        },
+        "n": 16
+      },
+      "flowers102_030": {
+        "contrasts": [
+          -0.003081105908614721,
+          0.0007045977430963973,
+          0.022671475595952256,
+          0.6060666684751156
+        ],
+        "mean_es": {
+          "direct": 0.10459788365266397,
+          "flow": 0.08684712756801001,
+          "flow_mean": 0.10929592430621562,
+          "native": 0.1095186031639623,
+          "native_residual": 0.08755172531110642,
+          "residual": 0.08376602165939527
+        },
+        "n": 16
+      },
+      "flowers102_038": {
+        "contrasts": [
+          -0.003587875910485674,
+          0.0009435392111102779,
+          0.026740893858704744,
+          0.17884807822145063
+        ],
+        "mean_es": {
+          "direct": 0.128197295788066,
+          "flow": 0.10657608722323757,
+          "flow_mean": 0.13275573404430122,
+          "native": 0.1333169810819423,
+          "native_residual": 0.10751962643434783,
+          "residual": 0.10298821131275188
+        },
+        "n": 16
+      },
+      "flowers102_050": {
+        "contrasts": [
+          -0.003053602696681137,
+          -0.0010809618959491869,
+          0.01637415043811486,
+          1.112772435317805
+        ],
+        "mean_es": {
+          "direct": 0.08156451008356579,
+          "flow": 0.0684901368281917,
+          "flow_mean": 0.0877058091920084,
+          "native": 0.08486428726630657,
+          "native_residual": 0.06740917493224252,
+          "residual": 0.06543653413151057
+        },
+        "n": 16
+      },
+      "flowers102_068": {
+        "contrasts": [
+          -0.002127535216499977,
+          -0.0005329722117311181,
+          0.013812649480342196,
+          1.2012259400921106
+        ],
+        "mean_es": {
+          "direct": 0.0708283626757041,
+          "flow": 0.059299367712389556,
+          "flow_mean": 0.07687874725260609,
+          "native": 0.07311201719273178,
+          "native_residual": 0.05876639550065844,
+          "residual": 0.05717183249588958
+        },
+        "n": 16
+      },
+      "flowers102_097": {
+        "contrasts": [
+          -0.0018616837272439745,
+          -0.0009971539056877895,
+          0.008211269490787697,
+          1.7672407362196183
+        ],
+        "mean_es": {
+          "direct": 0.060197624360365264,
+          "flow": 0.05295016294276866,
+          "flow_mean": 0.06737725216673753,
+          "native": 0.06116143243355635,
+          "native_residual": 0.05195300903708086,
+          "residual": 0.05108847921552468
+        },
+        "n": 16
+      },
+      "flowers102_098": {
+        "contrasts": [
+          -0.0018370097749334424,
+          -6.666246003999599e-05,
+          0.014607312346198768,
+          0.9104915665991513
+        ],
+        "mean_es": {
+          "direct": 0.07369598063093044,
+          "flow": 0.061460214419290116,
+          "flow_mean": 0.07861182856111622,
+          "native": 0.07606752676548888,
+          "native_residual": 0.06139355195925012,
+          "residual": 0.05962320464435668
+        },
+        "n": 16
+      }
+    },
+    "mean_ordered_pair_rms": {
+      "flow": 0.09292900195015551,
+      "native_residual": 0.09548386508731153,
+      "residual": 0.09635959264675781
+    },
+    "bootstrap_seed": 30113016,
+    "bootstrap_replicates": 10000
+  },
+  "contrast_order": [
+    "ES(direct+empirical)-ES(flow)",
+    "ES(native+empirical)-ES(flow)",
+    "ES(native point)-ES(flow)",
+    "MAE(flow mean)-MAE(native point) in RGB8"
+  ],
+  "dispersion": {
+    "ci95": {
+      "gain_clipped": [
+        0.0003494326278920869,
+        0.0007611853716035601
+      ],
+      "gain_collapsed_vs_clipped": [
+        0.01800139823288066,
+        0.02014891165962049
+      ],
+      "gain_collapsed_vs_matched": [
+        0.01855705165421776,
+        0.02070483698089734
+      ],
+      "gain_collapsed_vs_unbounded": [
+        0.017985517935999028,
+        0.020165166784574553
+      ],
+      "gain_unbounded": [
+        0.00034949968321641874,
+        0.0007557295436392884
+      ]
+    },
+    "means": {
+      "centered_rms_rgb8_clipped": 17.4995512009256,
+      "centered_rms_rgb8_matched": 18.238698329902093,
+      "centered_rms_rgb8_unbounded": 18.238698329902093,
+      "clipped_fraction": 0.03236557524881245,
+      "es_clipped": 0.07277556384219386,
+      "es_collapsed": 0.09185653790387265,
+      "es_matched": 0.07222369731761949,
+      "es_unbounded": 0.0727752117439249,
+      "gain_clipped": 0.0005518665245743628,
+      "gain_collapsed_vs_clipped": 0.019080974061678777,
+      "gain_collapsed_vs_matched": 0.019632840586253145,
+      "gain_collapsed_vs_unbounded": 0.019081326159947738,
+      "gain_unbounded": 0.0005515144263054061,
+      "mean_shift_rms_rgb8": 1.0868697519506698,
+      "mean_shift_signed_rgb8": -0.019467860828211263,
+      "ordered_pair_rms_clipped": 0.08931060297687557,
+      "ordered_pair_rms_matched": 0.09292900195015551,
+      "ordered_pair_rms_unbounded": 0.0929290019501555
+    },
+    "scope": "Nondeployable diagnostic on the same test photos and archived ensembles; not an independent test or cohort, a self-scoring procedure, or proof of a calibrated conditional law. No change to the primary decision.",
+    "clipped_fraction": 0.03236557524881245,
+    "shifts": [
+      1,
+      3,
+      5,
+      7
+    ],
+    "zero_spread_cases": 0
+  },
+  "point_perceptual": {
+    "units": [
+      "full",
+      "patch"
+    ],
+    "means_order": [
+      "native",
+      "direct",
+      "flow mean"
+    ],
+    "means": [
+      [
+        0.02586340021025535,
+        0.026902630270645506,
+        0.02739942526325952
+      ],
+      [
+        0.08791611282231315,
+        0.0971917245400012,
+        0.09272905349219701
+      ]
+    ],
+    "contrasts": [
+      "native distance minus flow-mean distance",
+      "direct distance minus flow-mean distance"
+    ],
+    "gains": [
+      [
+        -0.0015360250530041717,
+        -0.0004967949926140139
+      ],
+      [
+        -0.0048129406698838775,
+        0.004462671047804178
+      ]
+    ],
+    "ci": [
+      [
+        [
+          -0.0021144297131589457,
+          -0.0010970989386199417
+        ],
+        [
+          -0.006106412196011965,
+          0.0025041532818552985
+        ]
+      ],
+      [
+        [
+          -0.0010582730684291167,
+          2.1328191951397004e-05
+        ],
+        [
+          -0.0036258037210624636,
+          0.0063282812535968925
+        ]
+      ]
+    ],
+    "scores": 3584,
+    "max_error": 5.960464477539063e-08
+  },
+  "posthoc_baselines": {
+    "posthoc_classification": "same-cohort decomposition after primary result; no fitting",
+    "posthoc_order": [
+      "direct point improvement over native point",
+      "direct ensemble improvement over native ensemble",
+      "empirical spread improvement for native",
+      "empirical spread improvement for direct",
+      "interaction: direct improvement with spread minus without",
+      "direct ensemble over native point",
+      "direct-minus-native masked MAE cost, RGB8"
+    ],
+    "posthoc_estimates": [
+      0.0029110613044218466,
+      0.0022353605018649403,
+      0.017296421801320575,
+      0.01662072099876367,
+      -0.0006757008025569065,
+      0.019531782303185512,
+      -0.2626355960045332
+    ],
+    "posthoc_ci": [
+      [
+        0.0023742374232026834,
+        0.0018112103711081231,
+        0.015844480870256212,
+        0.015231812594847691,
+        -0.0008414435701964027,
+        0.017773353664273718,
+        -0.37232979197561006
+      ],
+      [
+        0.0034668119806932456,
+        0.0026743965286119037,
+        0.018736593749988904,
+        0.01799761735815059,
+        -0.000514293842248486,
+        0.02130101075189847,
+        -0.15524739394953227
+      ]
+    ],
+    "posthoc_positive_photos": [
+      103,
+      99,
+      121,
+      123,
+      25,
+      120,
+      52
+    ]
+  },
+  "latency": {
+    "p50": {
+      "flow": 106.9241255,
+      "residual": 103.5493125,
+      "native_residual": 89.906541
+    },
+    "p95": {
+      "flow": 118.13807224999998,
+      "residual": 113.25130449999999,
+      "native_residual": 98.30788755
+    },
+    "unit": "ms per eight full RGB8 composites",
+    "contexts": 24,
+    "warmups": 6,
+    "seed": 11
+  },
+  "cached_training_seconds": {
+    "11": {
+      "flow": 3.174805374990683,
+      "direct": 2.7050932089914568
+    },
+    "29": {
+      "direct": 2.718580999993719,
+      "flow": 2.7408563340140972
+    },
+    "47": {
+      "flow": 2.819070667028427,
+      "direct": 2.7812356670037843
+    }
+  },
+  "verification": {
+    "scorer": "8257536edc4f00b6cada1c0fa34b959b3ada6c328898bba75232b0399ff87ef1",
+    "ensemble_scores": 2304,
+    "max_mean_error": 0.0,
+    "replayed_patches": 1200,
+    "max_replay_rgb8": 0,
+    "freeze": "e78a02b4cd049de067d60e8bbb6a98bb063efbae6bc441c5498274e5d7055afb",
+    "archive": "cc5bbad3cf01f9102619a5bf0ddf72361556666930ba6c03ead359e0140b6dc3",
+    "audit": "1128b8bd8b6eb89ed987ee5128af82c5af858dcedaafd18d737a8e7d6b415095"
+  }
+}
