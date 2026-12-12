@@ -53,7 +53,13 @@ On the two previously examined discovery cohorts, empirical-minus-hybrid gains f
 
 ## What does the score buy?
 
-These are post-hoc checks on the same photos, not new replications. Against direct + empirical, a uniformly chosen hybrid draw reduced mean patch RMS by 0.000948. The diversity term offset that gain by 0.000008. Omitting self-pairs from the spread calculation left the averaged gains positive (+0.003099 over flow, +0.000938 over empirical); no new intervals were calculated for this sensitivity. It is not an unbiasedness claim: the hybrid members share their realized center. The experiment does not separate the shape of the deviations from their development-chosen scale.
+The original JSON's `headline` and `decision` record the frozen direction
+test on the **pooled fixed-fit average**, not unanimity across fits or an
+engineering-margin decision. The later [matched-spread follow-up](repair-ranking/README.md#does-flow-still-help-when-the-spread-is-matched)
+separates the two components on the same photos. It does not replace the
+original comparison.
+
+These are post-hoc checks on the same photos, not new replications. Against direct + empirical, a uniformly chosen hybrid draw reduced mean patch RMS by 0.000948. The diversity term offset that gain by 0.000008. Omitting self-pairs from the spread calculation left the averaged gains positive (+0.003099 over flow, +0.000938 over empirical); no new intervals were calculated for this sensitivity. It is not an unbiasedness claim: the hybrid members share their realized center. The original comparison alone does not separate the shape of the deviations from their development-chosen scale.
 
 For a system returning **one patch**, the deterministic direct prediction had lower RMS than a random hybrid draw (0.109909 versus 0.136071). For uncertainty about **mean patch brightness**, the hybrid's raw eight-draw range was narrower but included the truth less often than the empirical range (66.58% versus 76.33%). These are different comparisons; a lower ensemble energy score establishes neither better single-image fidelity nor better coverage.
 
