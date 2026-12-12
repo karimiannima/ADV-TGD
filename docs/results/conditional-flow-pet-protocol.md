@@ -1,0 +1,28 @@
+# Prospective direct-center + flow-draw test on Oxford-IIIT Pet
+
+**Question.** Does the saved direct prediction plus centered flow deviations (PF) have lower finite-ensemble energy score than **both** original ensembles on a new photographic restoration cohort? The hybrid was identified in a [post-hoc Oxford Flowers and DTD analysis](conditional-flow-center-draw.md). Those cohorts are not part of this test. This protocol is to be committed to the existing draft PR, and its remote bytes read back, **before any prediction on Pet**. Release the outcome regardless of its direction. Do not change the hybrid, model, metric, cohort or stopping rule after seeing results.
+
+## Cohort
+
+Use all eligible photos in the official test list of the [Oxford-IIIT Pet dataset](https://www.robots.ox.ac.uk/~vgg/data/pets/) (Parkhi, Vedaldi, Zisserman and Jawahar, CVPR 2012). Use no Pet images for learning, calibration or model selection. From native RGB8 take the 160 x 160 floor-center crop, without resizing. Exclude undecodable or undersized files. Screen raw bytes and crop bytes by SHA-256 and full/full or crop/crop 64-bit horizontal difference hashes, including horizontal reflections at Hamming distance <=5. Screen against the original Caltech/Oxford training, development and prior comparison material in the previous DTD audit, the prior DTD test cohort, and eligible Pet train/validation images for dataset-internal leakage. Reject within-test matches to earlier retained images in predetermined hash order. No outcome-based exclusions or balancing by deletion. Report attrition and limitations; hashes do not establish disjoint pretraining or distinct physical subjects.
+
+Use both original 48 x 48 hole layouts: center and one diagonal offset, assigned round-robin among the four original offsets within each breed in independently hash-ranked order. No masks chosen from annotations; breed names are used only for design and analysis, not as predictor inputs. Before prediction, seal exact code, source checkpoint hashes, dataset receipt, roster and the reference images/tiles.
+
+## Models and primary output
+
+Cold-load the original frozen LaMa/CLIP conditioning, direct and flow heads for the matched seeds 11, 29 and 47, original residual bank, normalization, evaluation RNG scheme, eight draws and eight Euler steps. Keep original development spread (flow 1.5; empirical 1.0). Produce all three arms from the same input, within each photo, mask and matched fit. No retraining, new seed fits, checkpoint choice, hyperparameter search, test-dependent spread, or new residual draws for the hybrid.
+
+- **Flow:** unchanged eight rendered RGB8 flow draws.
+- **Direct + empirical:** unchanged eight empirical residual draws around the trained direct prediction, rendered by the original emitter.
+- **Hybrid PF:** take the **literal saved direct RGB8 point**, not the realized empirical ensemble mean. Subtract the unrounded pixelwise mean of the eight **rendered, calibrated flow RGB8 draws** from each of those same draws, add the direct point, clip each channel to [0,255], then round ties to even to return RGB8. This is exactly the previously identified clipped PF; no pre-clipping floats or alternative hybrids are substituted. It needs both heads and is not claimed cheaper than either original.
+
+## Estimands and decision
+
+Lower is better. For each returned eight-draw ensemble, compute finite energy score: mean normalized RGB RMS to the true masked patch minus half the ordered-pair mean distance between draws, including self-pairs. Report both paired gains, **ES(flow) - ES(hybrid)** and **ES(direct+empirical) - ES(hybrid)**. Average the two views and three matched fits per photo, then average photos within each of the 37 fixed breeds, weighting breeds equally. No pooled comparison to other datasets.
+
+Draw 20,000 paired whole-photo bootstrap samples within each breed, in sorted breed order and original roster row order (NumPy PCG64 seed 30113019). Use the same indices across all arms/contrasts. For the two primary contrasts, report Bonferroni-adjusted two-sided percentile intervals, [1.25,98.75] percentiles with linear interpolation (nominal 95% familywise coverage). **Beats both** only if both lower bounds exceed zero; **worse than at least one** if any upper bound is below zero; otherwise **unresolved**. Separately report whether both lower bounds exceed the earlier +0.002 engineering margin; it is not a perceptual threshold or the primary win criterion. Report absolute ES, wins/ties/losses by photo, means by breed/seed/layout, and the hybrid's out-of-range channel fraction before clipping. These breakdowns are descriptive, not additional routes to a win. Intervals condition on the saved fits, draws and fixed breed set.
+
+## Audit, replay and release
+
+Generate once with an exclusive intent and per-shard hashes; never fit, tune, or regenerate successful shards to get a different result. Before release, independently (1) verify parent weights/calibration, roster/raw crops/truth and every output/archive hash, (2) reconstruct every hybrid byte from the two parent outputs using independent integer rounding, (3) rescore every arm and recompute both intervals and the decision, and (4) cold-replay the first retained photo per breed, both masks and all fits. Allow at most one RGB8 level per original output on replay; allow at most two for the derived hybrid under batch-shape changes, but **zero** for reconstruction from the saved inputs. Document any failure and do not certify a mismatched result. Publish aggregate evidence only; no images, weights, per-photo outputs, or individual identifiers. This is a masked image restoration diagnostic, not a biometric or human-preference benchmark.
+
