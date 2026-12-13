@@ -21,7 +21,8 @@ from pytorch_fid.fid_score import calculate_frechet_distance
 from pytorch_fid.inception import InceptionV3
 
 SOURCE = "src_aligned.png"
-ATTACKED = ("final_best_REEVALUATED.png", "final_best_blended_REEVALUATED.png")
+# Aligned crops only: the blended pick is the full photo, so comparing it with aligned sources would mix two framings.
+ATTACKED = ("final_best_REEVALUATED.png",)
 INCEPTION_SIZE = 299
 FEATURE_DIM = 2048
 
