@@ -10,10 +10,14 @@ THRESHOLDS = {
     'IRSE50': (0.144840, 0.241045, 0.312703),
     'FaceNet': (0.256587, 0.409131, 0.591191),
     'MobileFace': (0.183635, 0.301611, 0.380878),
+    # Surrogate-only models (no published values): calibrated on CelebA-HQ impostor pairs, as in configs/*.json.
+    'ArcFace': (0.1896, 0.2878, 0.3776),
+    'AdaFace': (0.1472, 0.2606, 0.3457),
 }
 
-# Optional override: thresholds calibrated on impostor pairs for THIS pipeline (see scripts/calibrate_thresholds.py).
-# The defaults above only fit FaceNet; ready-made files are in configs/.
+# The values above are the FAR 0.1 / 0.01 / 0.001 thresholds of the paper's protocol (it takes FAR 0.01 from prior work).
+# Optional override for a sensitivity check: thresholds calibrated on impostor pairs of this pipeline
+# (scripts/calibrate_thresholds.py); ready-made files are in configs/.
 if os.environ.get("ADV_THRESH_JSON"):
     with open(os.environ["ADV_THRESH_JSON"]) as f:
         THRESHOLDS = {k: tuple(v) for k, v in json.load(f).items()}
