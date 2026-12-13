@@ -154,6 +154,21 @@ Tighter face crop. `ADV_FR_CROP=0.7` feeds only the central 70 % of the aligned 
 
 These numbers hold for that preprocessing only: in a 25-pair check, images attacked at crop 0.7 and scored on the whole image fell from 100 % to 36 % on IR152. The paper does not state its FR preprocessing, so this is a sensitivity result, not a like-for-like comparison.
 
+Four surrogates per victim, as listed, with the `config.py` thresholds, epsilon prediction at t = 240, the same 200 pairs, steps 40-60, FAR 0.01:
+
+| Victim | Surrogates | ASR (%) | PSNR | SSIM | FID |
+|---|---|---|---|---|---|
+| IR152 | FaceNet + IRSE50 + ArcFace + AdaFace | 95.5 | 26.54 | 0.979 | 39.7 |
+| FaceNet | IR152 + IRSE50 + ArcFace + AdaFace | 71.5 | 26.71 | 0.979 | 38.2 |
+| IRSE50 | FaceNet + IR152 + ArcFace + AdaFace | 97.0 | 26.73 | 0.980 | 38.3 |
+| MobileFace | FaceNet + IR152 + ArcFace + AdaFace | 89.5 | 26.63 | 0.979 | 38.9 |
+| Mean | | 88.4 | 26.65 | 0.979 | 38.8 |
+| Paper | IR152 victim | 90.6 | 28.18 | 0.981 | 25.9 |
+
+The mean ASR is 88.4 % against 85.9 % in the paper. IR152 (95.5 against 90.6), IRSE50 (97.0 against 94.8) and FaceNet (71.5 against 63.4) are above the paper; MobileFace (89.5 against 96.2) is below it. PSNR stays about 1.5 dB below the paper and the FID is not comparable at n = 200. Compared with the two-surrogate defaults, the gain comes from the number of surrogates: a v-prediction run at t = 240 gives 97.0 % on IR152 against 95.5 % for epsilon, a difference of -1.5 points with a 95 % interval of [-4.0, +1.0] (`scripts/paired_asr_diff.py`), so it is not significant. The IRSE50 and MobileFace thresholds are lenient on whole-image input (the unattacked source already passes for 7.5 % and 19 % of the pairs), which flatters both columns.
+
+Three surrogates with AdaFace and without ArcFace (`p200ada*`) are weaker or equal: FaceNet 62.5 % (-9.0 points against four surrogates, interval [-14.5, -4.0]), IRSE50 97.5 % (+0.5, [0.0, +1.5]) and MobileFace 85.5 % (-4.0, [-7.0, -1.0]), with the same PSNR and SSIM.
+
 ---
 
 ## 📊 Dataset Loading
