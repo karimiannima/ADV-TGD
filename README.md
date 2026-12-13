@@ -87,7 +87,7 @@ python scripts/fetch_cvlface.py        # needs: pip install omegaconf
 python main.py --train-frs FaceNet IRSE50 ArcFace --victim IR152 --tag arcface
 ```
 
-The thresholds in `config.py` only fit FaceNet on whole-image input. `scripts/calibrate_thresholds.py` recalibrates the FAR 0.1 / 0.01 / 0.001 thresholds from impostor pairs; ready-made files are in `configs/`. Select one with `ADV_THRESH_JSON`:
+The thresholds in `config.py` are the ones of the paper's protocol (FAR 0.01). On whole-image input they are lenient for IRSE50 and MobileFace: the unattacked source already passes for 7.5 % and 19 % of the pairs, against 5.6 % and 13.6 % for the paper's clean row. `scripts/calibrate_thresholds.py` recalibrates the FAR 0.1 / 0.01 / 0.001 thresholds from impostor pairs as a sensitivity check; ready-made files are in `configs/`. Select one with `ADV_THRESH_JSON`:
 
 ```bash
 ADV_THRESH_JSON=configs/thresholds_crop1.json python main.py --train-frs FaceNet IRSE50 ArcFace --victim IR152
@@ -141,6 +141,18 @@ Repo defaults end to end: the original surrogates only (no ArcFace/AdaFace), the
 | Paper | IR152 victim | 90.6 | 28.18 | 0.981 | 25.9 |
 
 The IR152 ASR is within a point of the paper (89.5 against 90.6), but PSNR stays about 1.6 dB and FID about 12 points away, as in the calibrated runs. Training with the repo defaults therefore does not close the quality gap. The four-victim mean is 75.8 % against 85.9 %; FaceNet is the low one.
+
+Tighter face crop. `ADV_FR_CROP=0.7` feeds only the central 70 % of the aligned image to the FR models (default 1.0, the whole image); use it with thresholds calibrated for the same crop (`configs/thresholds_crop0p7.json`). Same 200 pairs, steps 40-60, FAR 0.01, trained and scored at crop 0.7:
+
+| Victim | Surrogates | ASR (%) | PSNR | SSIM | FID |
+|---|---|---|---|---|---|
+| IR152 | FaceNet + IRSE50 + ArcFace | 99.5 | 26.54 | 0.979 | 40.1 |
+| FaceNet | IR152 + IRSE50 + ArcFace | 79.0 | 26.64 | 0.979 | 38.4 |
+| IRSE50 | FaceNet + IR152 + ArcFace | 97.0 | 26.90 | 0.981 | 39.4 |
+| MobileFace | FaceNet + IR152 + ArcFace | 51.5 | 26.49 | 0.978 | 38.9 |
+| Mean | | 81.8 | 26.64 | 0.979 | 39.2 |
+
+These numbers hold for that preprocessing only: in a 25-pair check, images attacked at crop 0.7 and scored on the whole image fell from 100 % to 36 % on IR152. The paper does not state its FR preprocessing, so this is a sensitivity result, not a like-for-like comparison.
 
 ---
 
