@@ -1,5 +1,9 @@
-import torch
+import os
 import random
+import sys
+import types
+
+import torch
 import numpy as np
 from fr_model import IRSE_50, MobileFaceNet, IR_152, InceptionResnetV1
 import torch.nn.functional as F
@@ -18,23 +22,26 @@ CVLFACE_DIRS = {'ArcFace': 'pretrained_model/arcface_ir101', 'AdaFace': 'pretrai
 
 def _load_cvlface(path):
     # Same steps as the checkpoint's wrapper.py, minus transformers' PreTrainedModel (breaks on transformers >= 5)
-    import os, sys, yaml
+    import yaml  # imported here: only the CVLFace models need yaml/omegaconf
     from omegaconf import OmegaConf
     path = os.path.abspath(path)
     cwd = os.getcwd()
-    os.chdir(path)  # paths inside the checkpoint are relative to its own folder
-    sys.path.insert(0, path)
     for k in [k for k in sys.modules if k == 'models' or k.startswith('models.')]:
         del sys.modules[k]  # ArcFace and AdaFace both ship a package called 'models'
+    sys.path.insert(0, path)
     try:
+        os.chdir(path)  # paths inside the checkpoint are relative to its own folder
         try:
             import fvcore.nn  # noqa: F401
         except ImportError:  # AdaFace's model.py imports flop_count only for a FLOPs printout, not for inference
-            import types
-            fv = types.ModuleType('fvcore'); nn = types.ModuleType('fvcore.nn'); nn.flop_count = None
-            fv.nn = nn; sys.modules.update({'fvcore': fv, 'fvcore.nn': nn})
+            fv_nn = types.ModuleType('fvcore.nn')
+            fv_nn.flop_count = None
+            fv = types.ModuleType('fvcore')
+            fv.nn = fv_nn
+            sys.modules.update({'fvcore': fv, 'fvcore.nn': fv_nn})
         from models import get_model
-        model = get_model(OmegaConf.create(dict(yaml.safe_load(open('pretrained_model/model.yaml')))))
+        with open('pretrained_model/model.yaml') as f:
+            model = get_model(OmegaConf.create(dict(yaml.safe_load(f))))
         model.load_state_dict_from_path('pretrained_model/model.pt')
         return model
     finally:
