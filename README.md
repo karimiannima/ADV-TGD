@@ -169,6 +169,17 @@ The mean ASR is 88.4 % against 86.25 % in the paper. IR152 (95.5 against 90.6), 
 
 Three surrogates with AdaFace and without ArcFace (`p200ada*`) are weaker or equal: FaceNet 62.5 % (-9.0 points against four surrogates, interval [-14.5, -4.0]), IRSE50 97.5 % (+0.5, [0.0, +1.5]) and MobileFace 85.5 % (-4.0, [-7.0, -1.0]), with the same PSNR and SSIM.
 
+The paper's training settings (LoRA alpha 64, learning rate 3e-5, 65 steps; `p200pap*`) with the same four surrogates, thresholds and pairs, against the defaults above (`config.py`: alpha 128, learning rate 5e-5, 70 steps):
+
+| Victim | ASR (%) | PSNR | SSIM | ASR with defaults (%) |
+|---|---|---|---|---|
+| IR152 | 57.0 | 25.70 | 0.977 | 95.5 |
+| FaceNet | 17.5 | 25.68 | 0.977 | 71.5 |
+| IRSE50 | 72.0 | 25.76 | 0.977 | 97.0 |
+| MobileFace | 59.0 | 25.71 | 0.977 | 89.5 |
+
+The paper's settings are worse here on both ASR and PSNR (about 0.9 dB). The surrogate cosines are roughly half of those with the defaults, which points to an under-trained LoRA; this run does not separate the effect of the learning rate, the alpha and the step count. The FID (22-24) is computed on 200 images and is not comparable with the paper's 25.9.
+
 ---
 
 ## 📊 Dataset Loading
