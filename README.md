@@ -115,7 +115,7 @@ Results on those 200 pairs (`thresholds_crop1.json`, steps 40-60, FAR 0.01, vict
 | MobileFace | FaceNet + IR152 + ArcFace | 2.0 | 26.14 | 0.977 | 38.9 | 25.5 | 0.5 |
 | Paper | IR152 victim | 90.6 | 28.18 | 0.981 | 25.9 | | |
 
-FID is against the clean sources. With one ArcFace surrogate per victim the four-victim mean ASR is 38.6 %, against 85.9 % in the paper. IRSE50 and MobileFace have the strictest calibrated thresholds (0.6248 and 0.7224 at FAR 0.01) and the attacked faces only reach a mean cosine of about 0.46 and 0.45 against them, even though the surrogates pass 65-85 % of the same images. These runs use our own pairs and prompts, so they are not a like-for-like comparison with the paper.
+FID is against the clean sources. With one ArcFace surrogate per victim the four-victim mean ASR is 38.6 %, against 86.25 % in the paper (the mean of its four CelebA-HQ columns; the 85.9 % in its abstract also averages FFHQ). IRSE50 and MobileFace have the strictest calibrated thresholds (0.6248 and 0.7224 at FAR 0.01) and the attacked faces only reach a mean cosine of about 0.46 and 0.45 against them, even though the surrogates pass 65-85 % of the same images. These runs use our own pairs and prompts, so they are not a like-for-like comparison with the paper.
 
 The same 200 pairs re-scored at FAR 0.01 (ASR in %, frames pasted back into the photo). "Selected" is the frame `main.py` saved, "last step" takes no selection, "best step" is the best saved step by the victim's own cosine (an upper bound). The last column uses the thresholds in `config.py` instead of `configs/thresholds_crop1.json`; at those thresholds the unattacked source already passes for 2 %, 0.5 %, 7.5 % and 19 % of the pairs (IR152, FaceNet, IRSE50, MobileFace), so they correspond to a higher FAR on our pairs.
 
@@ -127,7 +127,7 @@ The same 200 pairs re-scored at FAR 0.01 (ASR in %, frames pasted back into the 
 | MobileFace | FaceNet + IR152 + ArcFace | 0.5 | 2.0 | 3.0 | 85.5 |
 | Mean | | 35.8 | 38.5 | 41.4 | 86.0 |
 
-Selecting among the saved steps adds about 3 points over the last step. Most of the gap to the paper's 85.9 % mean is the threshold: with the `config.py` thresholds the same images give 86.0 %. IRSE50 is 12.0 here against 12.5 above: one pair sits on the threshold and moves with the PNG round trip.
+Selecting among the saved steps adds about 3 points over the last step. Most of the gap to the paper's 86.25 % mean is the threshold: with the `config.py` thresholds the same images give 86.0 %. IRSE50 is 12.0 here against 12.5 above: one pair sits on the threshold and moves with the PNG round trip.
 
 Repo defaults end to end: the original surrogates only (no ArcFace/AdaFace), the `config.py` thresholds for training and scoring, same 200 pairs, steps 40-60, FAR 0.01. The ASR uses the loose `config.py` thresholds (see above), so it is not comparable with the calibrated table.
 
@@ -140,7 +140,7 @@ Repo defaults end to end: the original surrogates only (no ArcFace/AdaFace), the
 | Mean | | 75.8 | 26.64 | 0.979 | 37.5 |
 | Paper | IR152 victim | 90.6 | 28.18 | 0.981 | 25.9 |
 
-The IR152 ASR is within a point of the paper (89.5 against 90.6), but PSNR stays about 1.6 dB and FID about 12 points away, as in the calibrated runs. Training with the repo defaults therefore does not close the quality gap. The four-victim mean is 75.8 % against 85.9 %; FaceNet is the low one.
+The IR152 ASR is within a point of the paper (89.5 against 90.6), but PSNR stays about 1.6 dB and FID about 12 points away, as in the calibrated runs. Training with the repo defaults therefore does not close the quality gap. The four-victim mean is 75.8 % against 86.25 %; FaceNet is the low one.
 
 Tighter face crop. `ADV_FR_CROP=0.7` feeds only the central 70 % of the aligned image to the FR models (default 1.0, the whole image); use it with thresholds calibrated for the same crop (`configs/thresholds_crop0p7.json`). Same 200 pairs, steps 40-60, FAR 0.01, trained and scored at crop 0.7:
 
@@ -165,7 +165,7 @@ Four surrogates per victim, as listed, with the `config.py` thresholds, epsilon 
 | Mean | | 88.4 | 26.65 | 0.979 | 38.8 |
 | Paper | IR152 victim | 90.6 | 28.18 | 0.981 | 25.9 |
 
-The mean ASR is 88.4 % against 85.9 % in the paper. IR152 (95.5 against 90.6), IRSE50 (97.0 against 94.8) and FaceNet (71.5 against 63.4) are above the paper; MobileFace (89.5 against 96.2) is below it. PSNR stays about 1.5 dB below the paper and the FID is not comparable at n = 200. Compared with the two-surrogate defaults, the gain comes from the number of surrogates: a v-prediction run at t = 240 gives 97.0 % on IR152 against 95.5 % for epsilon, a difference of -1.5 points with a 95 % interval of [-4.0, +1.0] (`scripts/paired_asr_diff.py`), so it is not significant. The IRSE50 and MobileFace thresholds are lenient on whole-image input (the unattacked source already passes for 7.5 % and 19 % of the pairs), which flatters both columns.
+The mean ASR is 88.4 % against 86.25 % in the paper. IR152 (95.5 against 90.6), IRSE50 (97.0 against 94.8) and FaceNet (71.5 against 63.4) are above the paper; MobileFace (89.5 against 96.2) is below it. PSNR stays about 1.5 dB below the paper and the FID is not comparable at n = 200. Compared with the two-surrogate defaults, the gain comes from the number of surrogates: a v-prediction run at t = 240 gives 97.0 % on IR152 against 95.5 % for epsilon, a difference of -1.5 points with a 95 % interval of [-4.0, +1.0] (`scripts/paired_asr_diff.py`), so it is not significant. The IRSE50 and MobileFace thresholds are lenient on whole-image input (the unattacked source already passes for 7.5 % and 19 % of the pairs), which flatters both columns.
 
 Three surrogates with AdaFace and without ArcFace (`p200ada*`) are weaker or equal: FaceNet 62.5 % (-9.0 points against four surrogates, interval [-14.5, -4.0]), IRSE50 97.5 % (+0.5, [0.0, +1.5]) and MobileFace 85.5 % (-4.0, [-7.0, -1.0]), with the same PSNR and SSIM.
 
