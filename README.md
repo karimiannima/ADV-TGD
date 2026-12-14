@@ -178,7 +178,7 @@ The paper's training settings (LoRA alpha 64, learning rate 3e-5, 65 steps; `p20
 | IRSE50 | 72.0 | 25.76 | 0.977 | 97.0 |
 | MobileFace | 59.0 | 25.71 | 0.977 | 89.5 |
 
-The paper's settings are worse here on both ASR and PSNR (about 0.9 dB). The surrogate cosines are roughly half of those with the defaults, which points to an under-trained LoRA; this run does not separate the effect of the learning rate, the alpha and the step count. The FID (22-24) is computed on 200 images and is not comparable with the paper's 25.9.
+The paper's settings are worse here on both ASR and PSNR (about 0.9 dB). The surrogate cosines are roughly half of those with the defaults, which points to an under-trained LoRA; on IR152, keeping the paper's alpha and learning rate but our 70 steps (`p200mid`) gives 59.5 % ASR and 25.70 dB, within noise of the 57.0 % with 65 steps (paired difference 2.5 points, 95 % CI [-7.0, +2.0]), so the gap comes from alpha and learning rate, not the step count. The FID (22-24) is computed on 200 images and is not comparable with the paper's 25.9.
 
 ---
 
