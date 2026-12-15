@@ -2,7 +2,7 @@
 
 Per run (tag) it reads, from --dir:
     per_pair_<tag>_ccs_eval.csv   ASR, PSNR, SSIM, victim queries           (main.py)
-    fid_<tag>*.json               FID against the clean sources              (scripts/compute_fid.py, optional)
+    fid_<tag>_*.json              FID against the clean sources              (scripts/compute_fid.py, optional)
     qa_<tag>.csv                  any-of-pool ASR and mismatched-target control (query_attack.py, optional)
 
 Rows are given as LABEL=TAG:VICTIM. Run from the project root:
@@ -51,7 +51,7 @@ def qa_metrics(rows):
 
 
 def fid_value(directory, tag):
-    paths = sorted(glob.glob(os.path.join(directory, f"fid_{tag}*.json")))
+    paths = sorted(glob.glob(os.path.join(directory, f"fid_{tag}_*.json")))
     if not paths:
         return None
     with open(paths[0]) as f:
