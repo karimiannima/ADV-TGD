@@ -182,6 +182,19 @@ The paper's settings are worse here on both ASR and PSNR (about 0.9 dB). The sur
 
 A stronger perceptual loss does not improve the image quality. With `lambda_lpips` raised from 0.02 to 0.10 (`p200q1`, IR152, same pairs and surrogates as the defaults), the ASR is 96.5 % against 95.5 % (paired difference +1.0 point, 95 % CI [0.0, +2.5]), and PSNR (26.54 dB), SSIM (0.979) and FID (39.6, n=200) are unchanged. Individual images move by about 0.3 dB but the mean does not, so the LPIPS weight is not what limits PSNR here.
 
+Part of the pixel error comes from outside the attack. On 25 saved pairs, 88 % of the squared error lies inside the face mask; the remaining 12 % is outside it, where training changes nothing but the VAE decode still alters the aligned crop. Re-selecting the four-surrogate runs above with `composite_outside_mask=true` (source pixels outside the mask, `--reeval-from`, no retraining; `p200hyb*c`) raises PSNR by 0.48-0.51 dB on every victim with the same ASR: IR152 95.5 % / 27.02 dB / SSIM 0.981, FaceNet 71.0 % / 27.23 / 0.982, IRSE50 97.0 % / 27.24 / 0.982, MobileFace 89.5 % / 27.13 / 0.982. FaceNet loses one pair (-0.5 points, 95 % CI [-1.5, 0.0]).
+
+Inside the mask the error grows with the training timestep. With the composite on, lowering the fixed timestep from t = 240 (`t_fixed_frac=0.6` of `strength_train` 0.4) trades ASR for quality on IR152 (same 200 pairs, four surrogates, `config.py` thresholds):
+
+| Run | t | ASR (%) | PSNR | SSIM | FID |
+|---|---|---|---|---|---|
+| `p200hybc` | 240 | 95.5 | 27.02 | 0.981 | 39.1 |
+| `p200q2` (`t_fixed_frac=0.4`) | 160 | 94.5 | 28.20 | 0.985 | 34.5 |
+| `p200q3` (`t_fixed_frac=0.3`) | 120 | 92.5 | 28.73 | 0.987 | 31.1 |
+| Paper | | 90.6 | 28.18 | 0.981 | 25.9 |
+
+Against t = 240 the ASR drops by 1.0 point at t = 160 (95 % CI [-1.5, +4.0], not significant) and by 3.0 points at t = 120 ([+0.5, +6.0]). At t = 160 the PSNR ties the paper (bootstrap 95 % interval of the mean [28.03, 28.38]) and at t = 120 it is above it ([28.56, 28.90]); SSIM is above the paper in both. Two caveats: the paper does not say it keeps the source pixels outside the mask, so part of this gain comes from a post-processing step it may not use, and the FID is still computed on 200 images, so it is not comparable with the paper's 25.9. The other three victims have not been run at the lower timesteps yet.
+
 ---
 
 ## 📊 Dataset Loading
