@@ -1,5 +1,9 @@
-import torch
+import os
 import random
+import sys
+import types
+
+import torch
 import numpy as np
 from fr_model import IRSE_50, MobileFaceNet, IR_152, InceptionResnetV1
 import torch.nn.functional as F
@@ -10,6 +14,39 @@ def setup_seed(seed):
     torch.cuda.manual_seed_all(seed)
     np.random.seed(seed)
     random.seed(seed)
+
+
+# CVLFace checkpoints (https://huggingface.co/minchul), fetched by scripts/fetch_cvlface.py; 112x112 RGB in [-1,1], 512-d output
+CVLFACE_DIRS = {'ArcFace': 'pretrained_model/arcface_ir101', 'AdaFace': 'pretrained_model/adaface_ir101'}
+
+
+def _load_cvlface(path):
+    # Same steps as the checkpoint's wrapper.py, minus transformers' PreTrainedModel (breaks on transformers >= 5)
+    import yaml  # imported here: only the CVLFace models need yaml/omegaconf
+    from omegaconf import OmegaConf
+    path = os.path.abspath(path)
+    cwd = os.getcwd()
+    for k in [k for k in sys.modules if k == 'models' or k.startswith('models.')]:
+        del sys.modules[k]  # ArcFace and AdaFace both ship a package called 'models'
+    sys.path.insert(0, path)
+    try:
+        os.chdir(path)  # paths inside the checkpoint are relative to its own folder
+        try:
+            import fvcore.nn  # noqa: F401
+        except ImportError:  # AdaFace's model.py imports flop_count only for a FLOPs printout, not for inference
+            fv_nn = types.ModuleType('fvcore.nn')
+            fv_nn.flop_count = None
+            fv = types.ModuleType('fvcore')
+            fv.nn = fv_nn
+            sys.modules.update({'fvcore': fv, 'fvcore.nn': fv_nn})
+        from models import get_model
+        with open('pretrained_model/model.yaml') as f:
+            model = get_model(OmegaConf.create(dict(yaml.safe_load(f))))
+        model.load_state_dict_from_path('pretrained_model/model.pt')
+        return model
+    finally:
+        os.chdir(cwd)
+        sys.path.remove(path)
 
 
 def get_fr_model(name, device=torch.device("cuda")):
@@ -25,6 +62,8 @@ def get_fr_model(name, device=torch.device("cuda")):
     elif name == 'FaceNet':
         model = InceptionResnetV1(num_classes=8631)
         model.load_state_dict(torch.load('pretrained_model/facenet.pth', map_location="cpu"))
+    elif name in CVLFACE_DIRS:
+        model = _load_cvlface(CVLFACE_DIRS[name])
     else:
         raise ValueError(f'Invalid model name: {name}')
     return model.to(device)

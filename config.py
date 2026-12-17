@@ -1,3 +1,5 @@
+import json
+import os
 import torch
 from dataclasses import dataclass, field
 from typing import Tuple, Dict
@@ -8,7 +10,20 @@ THRESHOLDS = {
     'IRSE50': (0.144840, 0.241045, 0.312703),
     'FaceNet': (0.256587, 0.409131, 0.591191),
     'MobileFace': (0.183635, 0.301611, 0.380878),
+    # Surrogate-only models (no published values): calibrated on CelebA-HQ impostor pairs, as in configs/*.json.
+    'ArcFace': (0.1896, 0.2878, 0.3776),
+    'AdaFace': (0.1472, 0.2606, 0.3457),
 }
+
+# The values above are the FAR 0.1 / 0.01 / 0.001 thresholds of the paper's protocol (it takes FAR 0.01 from prior work).
+# Optional override for a sensitivity check: thresholds calibrated on impostor pairs of this pipeline
+# (scripts/calibrate_thresholds.py); ready-made files are in configs/.
+if os.environ.get("ADV_THRESH_JSON"):
+    with open(os.environ["ADV_THRESH_JSON"]) as f:
+        THRESHOLDS = {k: tuple(v) for k, v in json.load(f).items()}
+
+# Input resolution each FR model expects (square, pixels).
+FR_INPUT_SIZE = {'IR152': 112, 'IRSE50': 112, 'MobileFace': 112, 'ArcFace': 112, 'AdaFace': 112, 'FaceNet': 160}
 
 FACENET_TAU_1E3 = THRESHOLDS['IR152'][2]
 SUCCESS_FAR = 0.01
@@ -19,10 +34,10 @@ SUCCESS_FAR_INDEX = _FAR_TO_INDEX.get(SUCCESS_FAR, 1)
 @dataclass
 class AdvTGDConfig:
     # --- Model & Env ---
-    model_id: str = "stabilityai/stable-diffusion-2-1"
+    model_id: str = "sd2-community/stable-diffusion-2-1"  # the stabilityai repo now answers HTTP 401
     resolution: int = 768
     # Using field(default_factory=...) to prevent issues with torch init at import time
-    device: torch.device = field(default_factory=lambda: torch.device("cuda:1" if torch.cuda.is_available() else "cpu"))
+    device: torch.device = field(default_factory=lambda: torch.device("cuda:0" if torch.cuda.is_available() else "cpu"))
 
     # --- FR Models ---
     train_ensemble_frs: Tuple[str, ...] = ('FaceNet', "IRSE50")
@@ -121,5 +136,8 @@ class AdvTGDConfig:
 
     # --- Re-evaluation ---
     min_eval_step: int = 10
+    max_eval_step: int = -1            # last step eligible for selection; -1 = no upper limit
+    eval_far_level: float = 0.001      # FAR a step must pass to be eligible (0.1 / 0.01 / 0.001)
     eval_stride: int = 1
     blending_mode: str = 'alpha'
+    composite_outside_mask: bool = False  # keep the source pixels outside the face mask (the VAE decode alters the whole crop)
