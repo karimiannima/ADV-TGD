@@ -1,4 +1,4 @@
-import os, copy, random, json, cv2, re, glob, argparse
+import os, copy, random, json, cv2, shutil, re, glob, argparse
 os.environ["HF_HUB_OFFLINE"] = '0'
 
 import numpy as np
@@ -632,6 +632,8 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
         victim_queries += 1
 
     ensure_dir(pair_dir)
+    if step_dir != pair_dir:  # keep the new pair folder usable by scripts/compute_fid.py
+        shutil.copy2(os.path.join(step_dir, "src_aligned.png"), os.path.join(pair_dir, "src_aligned.png"))
     final_aligned_pil = _frame(best["path"])
     final_aligned_pil.save(os.path.join(pair_dir, "final_best_REEVALUATED.png"))
     final_blended_pil = processor.blend_image(final_aligned_pil, original_src_path, M_src)
