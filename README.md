@@ -180,6 +180,8 @@ The paper's training settings (LoRA alpha 64, learning rate 3e-5, 65 steps; `p20
 
 The paper's settings are worse here on both ASR and PSNR (about 0.9 dB). The surrogate cosines are roughly half of those with the defaults, which points to an under-trained LoRA; on IR152, keeping the paper's alpha and learning rate but our 70 steps (`p200mid`) gives 59.5 % ASR and 25.70 dB, within noise of the 57.0 % with 65 steps (paired difference 2.5 points, 95 % CI [-7.0, +2.0]), so the gap comes from alpha and learning rate, not the step count. With the paper's exact three surrogates (FaceNet, IR152, IRSE50) on MobileFace, the paper's settings give 57.5 % ASR and 25.65 dB (`p200papmob3`), against 59.0 % with four surrogates (paired difference +1.5 points, 95 % CI [-2.0, +5.5]), so the surrogate set does not explain the gap to the paper's 96.2 %. The FID (22-24) is computed on 200 images and is not comparable with the paper's 25.9.
 
+A stronger perceptual loss does not improve the image quality. With `lambda_lpips` raised from 0.02 to 0.10 (`p200q1`, IR152, same pairs and surrogates as the defaults), the ASR is 96.5 % against 95.5 % (paired difference +1.0 point, 95 % CI [0.0, +2.5]), and PSNR (26.54 dB), SSIM (0.979) and FID (39.6, n=200) are unchanged. Individual images move by about 0.3 dB but the mean does not, so the LPIPS weight is not what limits PSNR here.
+
 ---
 
 ## 📊 Dataset Loading
