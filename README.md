@@ -193,7 +193,7 @@ Inside the mask the error grows with the training timestep. With the composite o
 | `p200q3` (`t_fixed_frac=0.3`) | 120 | 92.5 | 28.73 | 0.987 | 31.1 |
 | Paper | | 90.6 | 28.18 | 0.981 | 25.9 |
 
-Against t = 240 the ASR drops by 1.0 point at t = 160 (95 % CI [-1.5, +4.0], not significant) and by 3.0 points at t = 120 ([+0.5, +6.0]). At t = 160 the PSNR ties the paper (bootstrap 95 % interval of the mean [28.03, 28.38]) and at t = 120 it is above it ([28.56, 28.90]); SSIM is above the paper in both. Two caveats: the paper does not say it keeps the source pixels outside the mask, so part of this gain comes from a post-processing step it may not use, and the FID is still computed on 200 images, so it is not comparable with the paper's 25.9. The other three victims have not been run at the lower timesteps yet.
+Against t = 240 the ASR drops by 1.0 point at t = 160 (95 % CI [-1.5, +4.0], not significant) and by 3.0 points at t = 120 ([+0.5, +6.0]). At t = 160 the PSNR ties the paper (bootstrap 95 % interval of the mean [28.03, 28.38]) and at t = 120 it is above it ([28.56, 28.90]); SSIM is above the paper in both. The paper's own IR152 ablation at FAR 0.01 (its Table 3) reports 91.0 % / 28.18 dB / 0.979. Three caveats. The fraction 0.6 is the paper's (τ = 0.6, its Section 3.5.8), so the lower timesteps change one of its hyperparameters. The composite has the same purpose as the paper's post-processing (its Section 3.6 blends the edited face into the original photo to keep the background and avoid VAE halos), but the paper uses Poisson cloning, not a paste inside the mask. The FID is still computed on 200 images, so it is not comparable with the paper's 25.9. The other three victims have not been run at the lower timesteps yet.
 
 ---
 
