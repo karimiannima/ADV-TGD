@@ -193,7 +193,21 @@ Inside the mask the error grows with the training timestep. With the composite o
 | `p200q3` (`t_fixed_frac=0.3`) | 120 | 92.5 | 28.73 | 0.987 | 31.1 |
 | Paper | | 90.6 | 28.18 | 0.981 | 25.9 |
 
-Against t = 240 the ASR drops by 1.0 point at t = 160 (95 % CI [-1.5, +4.0], not significant) and by 3.0 points at t = 120 ([+0.5, +6.0]). At t = 160 the PSNR ties the paper (bootstrap 95 % interval of the mean [28.03, 28.38]) and at t = 120 it is above it ([28.56, 28.90]); SSIM is above the paper in both. The paper's own IR152 ablation at FAR 0.01 (its Table 3) reports 91.0 % / 28.18 dB / 0.979. Three caveats. The fraction 0.6 is the paper's (τ = 0.6, its Section 3.5.8), so the lower timesteps change one of its hyperparameters. The composite has the same purpose as the paper's post-processing (its Section 3.6 blends the edited face into the original photo to keep the background and avoid VAE halos), but the paper uses Poisson cloning, not a paste inside the mask. The FID is still computed on 200 images, so it is not comparable with the paper's 25.9. The other three victims have not been run at the lower timesteps yet.
+Against t = 240 the ASR drops by 1.0 point at t = 160 (95 % CI [-1.5, +4.0], not significant) and by 3.0 points at t = 120 ([+0.5, +6.0]). At t = 160 the PSNR ties the paper (bootstrap 95 % interval of the mean [28.03, 28.38]) and at t = 120 it is above it ([28.56, 28.90]); SSIM is above the paper in both. The paper's own IR152 ablation at FAR 0.01 (its Table 3) reports 91.0 % / 28.18 dB / 0.979. Three caveats. The fraction 0.6 is the paper's (τ = 0.6, its Section 3.5.8), so the lower timesteps change one of its hyperparameters. The composite has the same purpose as the paper's post-processing (its Section 3.6 blends the edited face into the original photo to keep the background and avoid VAE halos), but the paper uses Poisson cloning, not a paste inside the mask. The FID is still computed on 200 images, so it is not comparable with the paper's 25.9.
+
+The same t = 160 setting on all four victims (`t_fixed_frac=0.4`, composite on, four surrogates per victim as above, `config.py` thresholds, same 200 pairs; `p200q2`, `p200fnq2`, `p200irq2`, `p200mobq2`), with the paired ASR change against the t = 240 composite runs:
+
+| Victim | ASR (%) | PSNR | SSIM | FID | ASR change vs t = 240 (95 % CI) | Paper ASR |
+|---|---|---|---|---|---|---|
+| IR152 | 94.5 | 28.20 | 0.985 | 34.5 | -1.0 ([-4.0, +1.5]) | 90.6 |
+| IRSE50 | 95.5 | 28.53 | 0.986 | 34.8 | -1.5 ([-3.5, 0.0]) | 94.8 |
+| FaceNet | 64.0 | 28.36 | 0.986 | 32.7 | -7.0 ([-12.0, -2.0]) | 63.4 |
+| MobileFace | 87.0 | 28.40 | 0.986 | 34.2 | -2.5 ([-5.0, 0.0]) | 96.2 |
+| Mean | 85.25 | 28.37 | 0.986 | 34.1 | -3.0 | 86.25 |
+| Mean at t = 240, composite on | 88.25 | 27.16 | 0.982 | 38.2 | | |
+| Paper | | 28.18 | 0.981 | 25.9 | | |
+
+At t = 160 the mean PSNR and SSIM are above the paper's on every victim, and the mean ASR is 1.0 point below the paper's 86.25 %. That gap is within the noise of 200 pairs per victim (the standard error of the four-victim mean is about 1.2 points), so we cannot say it is below the paper's mean, but we cannot claim to match it either. FaceNet pays most (-7.0 points); IR152, IRSE50 and FaceNet stay above the paper's per-victim ASR, MobileFace stays 9 points below. There is no single setting that beats the paper on mean ASR and on PSNR together: t = 240 gives 88.25 % and 27.16 dB, t = 160 gives 85.25 % and 28.37 dB, and a lower t only costs more ASR (IR152 at t = 120: 92.5 %, 28.73 dB). The FID is on 200 images and is not comparable with the paper's 25.9.
 
 ---
 
