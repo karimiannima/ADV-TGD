@@ -93,7 +93,7 @@ The thresholds in `config.py` are the ones of the paper's protocol (FAR 0.01). O
 ADV_THRESH_JSON=configs/thresholds_crop1.json python main.py --train-frs FaceNet IRSE50 ArcFace --victim IR152
 ```
 
-The final frame is chosen among the saved steps. `--set min_eval_step=40 max_eval_step=60 eval_far_level=0.01` restricts the window and the FAR a frame must pass, and `--reeval-only` repeats the selection on an existing results folder without retraining (use the same `--tag`). `--select-by surrogate` ranks frames with the surrogates only and queries the victim once.
+The final frame is chosen among the saved steps. `--set min_eval_step=40 max_eval_step=60 eval_far_level=0.01` restricts the window and the FAR a frame must pass, and `--reeval-only` repeats the selection on an existing results folder without retraining (use the same `--tag`), and `--reeval-from <tag>` does the same from the folder of another run, writing under the new `--tag` so the original stays intact. `--set composite_outside_mask=true` keeps the source pixels outside the face mask in the chosen frame (the VAE decode alters the whole crop, not only the masked face); it is off by default. `--select-by surrogate` ranks frames with the surrogates only and queries the victim once.
 
 Helper scripts, all run from the project root:
 

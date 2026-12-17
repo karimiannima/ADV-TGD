@@ -1,4 +1,4 @@
-import os, copy, random, json, cv2, shutil, re, glob, argparse
+import os, copy, random, json, cv2, re, glob, argparse
 os.environ["HF_HUB_OFFLINE"] = '0'
 
 import numpy as np
@@ -506,6 +506,16 @@ def train_one_pair(spec, base_out_dir, fr_ensemble, tokenizer, text_encoder,
 
 
 # ---------------- Re-evaluation ----------------
+def paste_inside_mask(step_path, pair_dir):
+    """A saved step inside the face mask, the aligned source everywhere else.
+
+    Training only edits the masked face, but the VAE decode also alters the rest of the crop; this undoes that."""
+    step = Image.open(step_path).convert("RGB")
+    src = Image.open(os.path.join(pair_dir, "src_aligned.png")).convert("RGB")
+    mask = Image.open(os.path.join(pair_dir, "mask_hybrid.png")).convert("L")
+    return Image.composite(step, src, mask)
+
+
 @torch.no_grad()
 def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDConfig, topk_blend: int = 50,
                                  victim_name=None, select_by: str = "victim"):
@@ -520,6 +530,7 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
     (the clean target embedding is not counted).
     """
     pair_dir, original_src_path, original_tgt_path = pair_info['out_dir'], pair_info['src_path'], pair_info['tgt_path']
+    step_dir = pair_info.get('step_dir', pair_dir)  # where the saved steps, source crop and mask are read from
     processor = FaceProcessor(fa_model, cfg)
     err = {"status": "Error", "cos_tgt_final": {}, "psnr_final": 0.0, "ssim_final": 0.0,
            "step": -1, "victim_queries": 0, "select_by": select_by}
@@ -537,8 +548,11 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
         m = re.search(r'step_(\d+)\.png', os.path.basename(p))
         return int(m.group(1)) if m else -1
 
-    step_image_paths_all = sorted(glob.glob(os.path.join(pair_dir, 'step_*.png')), key=_step_num)
+    step_image_paths_all = sorted(glob.glob(os.path.join(step_dir, 'step_*.png')), key=_step_num)
     if not step_image_paths_all: return err
+
+    def _frame(path):
+        return paste_inside_mask(path, step_dir) if cfg.composite_outside_mask else Image.open(path).convert("RGB")
 
     def _in_window(n): return n >= cfg.min_eval_step and (cfg.max_eval_step < 0 or n <= cfg.max_eval_step)
 
@@ -554,7 +568,7 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
 
     aligned_t_list, aligned_meta_steps = [], []
     for p in filtered:
-        aligned_t_list.append(processor.tfm(Image.open(p).convert("RGB")).unsqueeze(0))
+        aligned_t_list.append(processor.tfm(_frame(p)).unsqueeze(0))
         aligned_meta_steps.append(_step_num(p))
 
     aligned_batch = torch.cat(aligned_t_list, dim=0).to(cfg.device)
@@ -581,7 +595,7 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
 
     blended_tensor_cpu_list, blended_meta = [], []
     for batch_i in topk_idx:
-        blended_pil = processor.blend_image(filtered[batch_i], original_src_path, M_src)
+        blended_pil = processor.blend_image(_frame(filtered[batch_i]), original_src_path, M_src)
         if blended_pil is None: continue
         blended_tensor_cpu_list.append(processor.tfm(blended_pil).unsqueeze(0))
         blended_meta.append({"step": aligned_meta_steps[batch_i], "path": filtered[batch_i]})
@@ -617,8 +631,10 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
         best["cos_per_fr"][victim_name] = float(v[victim_name][0].item())
         victim_queries += 1
 
-    shutil.copy2(best["path"], os.path.join(pair_dir, "final_best_REEVALUATED.png"))
-    final_blended_pil = processor.blend_image(best["path"], original_src_path, M_src)
+    ensure_dir(pair_dir)
+    final_aligned_pil = _frame(best["path"])
+    final_aligned_pil.save(os.path.join(pair_dir, "final_best_REEVALUATED.png"))
+    final_blended_pil = processor.blend_image(final_aligned_pil, original_src_path, M_src)
     if final_blended_pil: final_blended_pil.save(os.path.join(pair_dir, "final_best_blended_REEVALUATED.png"))
 
     return {"cos_tgt_final": best["cos_per_fr"], "psnr_final": best["psnr"], "ssim_final": best["ssim"],
@@ -627,7 +643,8 @@ def reevaluate_one_pair_ensemble(pair_info, fr_ensemble, fa_model, cfg: AdvTGDCo
 
 # ---------------- Pipeline Execution ----------------
 def run_adv_tgd(run_ablation=False, train_frs=None, victim=None, manifest="pairs_manifest_updated.json",
-                tag="", select_by="victim", max_pairs=None, cfg_overrides=None, reeval_only=False):
+                tag="", select_by="victim", max_pairs=None, cfg_overrides=None, reeval_only=False,
+                reeval_from=None):
     print(f"\n[INFO] Starting Adv-TGD Pipeline (Ablation Mode: {run_ablation})...")
     RUN_ID = "ccs_eval"
     base_cfg = AdvTGDConfig()
@@ -800,6 +817,9 @@ def run_adv_tgd(run_ablation=False, train_frs=None, victim=None, manifest="pairs
             train_s = time.perf_counter() - t0
             pair_info = {"out_dir": os.path.join(exp_dir, spec['out_id']), "src_path": spec["src_path"],
                          "tgt_path": spec["tgt_path"]}
+            if reeval_from:
+                pair_info["step_dir"] = os.path.join(f"results_{RUN_ID}_{reeval_from}", f"run_{exp['name']}",
+                                                     spec['out_id'])
             # Evaluate right after training so partial results survive a job time-out.
             res = reevaluate_one_pair_ensemble(pair_info, EVAL_ENSEMBLE, fa_model, cfg,
                                                victim_name=victim_name, select_by=select_by)
@@ -854,7 +874,11 @@ if __name__ == "__main__":
     parser.add_argument("--reeval-only", action="store_true",
                         help="Skip training and select again among the step images already in the results folder "
                              "(use the same --tag as the training run, e.g. with --set min_eval_step=40 max_eval_step=60).")
+    parser.add_argument("--reeval-from", default=None, metavar="TAG",
+                        help="Like --reeval-only, but read the step images of the run with this tag and write the "
+                             "selection under --tag, leaving the original run untouched.")
     args = parser.parse_args()
     run_adv_tgd(run_ablation=args.ablation, train_frs=args.train_frs, victim=args.victim,
                 manifest=args.manifest, tag=args.tag, select_by=args.select_by, max_pairs=args.max_pairs,
-                cfg_overrides=args.set, reeval_only=args.reeval_only)
+                cfg_overrides=args.set, reeval_only=args.reeval_only or bool(args.reeval_from),
+                reeval_from=args.reeval_from)

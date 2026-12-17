@@ -121,10 +121,12 @@ class FaceProcessor:
         return torch.from_numpy(bin_blur).to(soft_mask_torch.device, dtype=soft_mask_torch.dtype).view(1, 1, H,
                                                                                                        W).clamp(0, 1)
 
-    def blend_image(self, aligned_step_img_path, original_src_path, M_src):
+    def blend_image(self, aligned_step_img, original_src_path, M_src):
+        """Paste an aligned frame (a PIL image or a path) back into the original source photo."""
         try:
-            img_to_blend_cv = cv2.cvtColor(np.array(Image.open(aligned_step_img_path).convert("RGB")),
-                                           cv2.COLOR_RGB2BGR)
+            if not isinstance(aligned_step_img, Image.Image):
+                aligned_step_img = Image.open(aligned_step_img)
+            img_to_blend_cv = cv2.cvtColor(np.array(aligned_step_img.convert("RGB")), cv2.COLOR_RGB2BGR)
             original_src_cv = cv2.imread(original_src_path)
             h, w, _ = original_src_cv.shape
 

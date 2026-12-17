@@ -140,3 +140,4 @@ class AdvTGDConfig:
     eval_far_level: float = 0.001      # FAR a step must pass to be eligible (0.1 / 0.01 / 0.001)
     eval_stride: int = 1
     blending_mode: str = 'alpha'
+    composite_outside_mask: bool = False  # keep the source pixels outside the face mask (the VAE decode alters the whole crop)
